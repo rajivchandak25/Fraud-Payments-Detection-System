@@ -1,0 +1,11 @@
+# Runtime dependencies — pinned to versions verified against
+# best_fraud_model_tuned.pkl (re-serialized with these exact versions).
+fastapi==0.141.1
+uvicorn[standard]==0.52.0
+pydantic==2.13.4
+pydantic-settings==2.14.2
+pandas==3.0.2
+numpy==2.4.4
+scikit-learn==1.8.0
+xgboost==3.3.0
+joblib==1.5.3

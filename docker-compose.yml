@@ -1,0 +1,17 @@
+services:
+  fraud-api:
+    build: .
+    image: fraud-detection-api:latest
+    container_name: fraud-detection-api
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+    # Local convenience only: reads .env (gitignored, never baked into
+    # the image — see .dockerignore) and injects it as real env vars
+    # inside the container. In AWS this line goes away entirely; the
+    # ECS task definition / Secrets Manager does this job instead.
+    env_file:
+      - path: .env
+        required: false   # works even before you've created a .env locally
+    restart: unless-stopped

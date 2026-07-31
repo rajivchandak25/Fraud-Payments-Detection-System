@@ -1,0 +1,47 @@
+name: CI
+
+# When this runs:
+#   - every push to main
+#   - every pull request targeting main
+#   - manually, via the "Run workflow" button (workflow_dispatch)
+# This is CI (continuous *integration*) — it verifies changes, it does
+# not deploy anything yet. The deploy stage gets added once the AWS
+# side of things exists.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"                       # caches installed wheels between runs
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Run test suite
+        run: python -m pytest tests/ -v
+
+  docker-build:
+    runs-on: ubuntu-latest
+    needs: test   # only attempt the (slower) Docker build if tests already passed
+
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+
+      - name: Build the image
+        run: docker build -t fraud-detection-api:ci .
