@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FraudGuard AI - Payment Fraud Detection System</title>
+  <meta name="description" content="Real-time machine learning engine for payment transaction fraud detection and risk assessment." />
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0b0f19;
+      --bg-card: rgba(23, 32, 54, 0.7);
+      --bg-card-hover: rgba(30, 41, 69, 0.85);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-focus: #6366f1;
+      
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      --accent-indigo: #6366f1;
+      --accent-violet: #8b5cf6;
+      --accent-cyan: #06b6d4;
+
+      --status-safe: #10b981;
+      --status-safe-bg: rgba(16, 185, 129, 0.12);
+      --status-safe-border: rgba(16, 185, 129, 0.3);
+
+      --status-fraud: #f43f5e;
+      --status-fraud-bg: rgba(244, 63, 94, 0.12);
+      --status-fraud-border: rgba(244, 63, 94, 0.3);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-primary);
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.12) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.1) 0px, transparent 50%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+
+    /* Top Navigation Header */
+    header {
+      border-bottom: 1px solid var(--border-color);
+      background: rgba(11, 15, 25, 0.8);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-indigo), var(--accent-violet));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+    }
+
+    .brand-icon svg {
+      width: 22px;
+      height: 22px;
+      fill: white;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(to right, #ffffff, #cbd5e1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-subtitle {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .system-status {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.825rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--status-safe);
+      box-shadow: 0 0 10px var(--status-safe);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.1); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1280px;
+      margin: 32px auto 0;
+      padding: 0 24px;
+    }
+
+    .hero-banner {
+      margin-bottom: 28px;
+    }
+
+    .hero-banner h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-banner p {
+      color: var(--text-muted);
+      font-size: 0.975rem;
+    }
+
+    /* Presets Container */
+    .presets-bar {
+      margin-bottom: 28px;
+    }
+
+    .presets-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+      margin-bottom: 12px;
+    }
+
+    .preset-buttons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .btn-preset {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      color: var(--text-main);
+      text-align: left;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .btn-preset:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-indigo);
+      transform: translateY(-2px);
+    }
+
+    .btn-preset .preset-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-preset .preset-desc {
+      font-size: 0.775rem;
+      color: var(--text-muted);
+    }
+
+    /* Workspace Grid Layout */
+    .grid-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+
+    @media (max-width: 992px) {
+      .grid-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Glass Cards */
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-title svg {
+      width: 20px;
+      height: 20px;
+      stroke: var(--accent-indigo);
+    }
+
+    /* Form Styles */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full-width {
+      grid-column: span 2;
+    }
+
+    label {
+      font-size: 0.825rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    input, select {
+      background: rgba(11, 15, 25, 0.6);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.925rem;
+      transition: var(--transition);
+      width: 100%;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    .actions-row {
+      margin-top: 24px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn-submit {
+      flex: 1;
+      background: linear-gradient(135deg, var(--accent-indigo), var(--accent-violet));
+      color: white;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 14px 20px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 20px rgba(99, 102, 241, 0.35);
+    }
+
+    .btn-submit:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-reset {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-reset:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+    }
+
+    /* Results Side */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-dim);
+    }
+
+    .empty-state svg {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 16px;
+      opacity: 0.4;
+      stroke: var(--text-dim);
+    }
+
+    .verdict-container {
+      margin-bottom: 24px;
+    }
+
+    .verdict-banner {
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: var(--transition);
+    }
+
+    .verdict-banner.safe {
+      background: var(--status-safe-bg);
+      border: 1px solid var(--status-safe-border);
+    }
+
+    .verdict-banner.fraud {
+      background: var(--status-fraud-bg);
+      border: 1px solid var(--status-fraud-border);
+    }
+
+    .verdict-text-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .verdict-label {
+      font-size: 0.775rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+
+    .verdict-value {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .verdict-banner.safe .verdict-value { color: var(--status-safe); }
+    .verdict-banner.fraud .verdict-value { color: var(--status-fraud); }
+
+    .verdict-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .verdict-banner.safe .verdict-icon {
+      background: rgba(16, 185, 129, 0.2);
+    }
+
+    .verdict-banner.fraud .verdict-icon {
+      background: rgba(244, 63, 94, 0.2);
+    }
+
+    .verdict-banner.safe .verdict-icon svg { stroke: var(--status-safe); }
+    .verdict-banner.fraud .verdict-icon svg { stroke: var(--status-fraud); }
+
+    /* Probability Meter */
+    .gauge-section {
+      background: rgba(11, 15, 25, 0.5);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .gauge-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .gauge-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .gauge-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .progress-bar-bg {
+      height: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 10px;
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.4s ease;
+    }
+
+    .threshold-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #ffffff;
+      box-shadow: 0 0 6px white;
+      z-index: 2;
+    }
+
+    .threshold-info {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+
+    /* Metric Cards Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .metric-card {
+      background: rgba(11, 15, 25, 0.4);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+
+    .metric-name {
+      font-size: 0.775rem;
+      color: var(--text-dim);
+      margin-bottom: 4px;
+    }
+
+    .metric-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    /* JSON Inspector */
+    .json-inspector {
+      background: rgba(11, 15, 25, 0.8);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .json-header {
+      background: rgba(255, 255, 255, 0.03);
+      padding: 10px 16px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    pre {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.825rem;
+      padding: 16px;
+      overflow-x: auto;
+      color: #38bdf8;
+      line-height: 1.4;
+    }
+
+    /* Spinner */
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 0.8s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header>
+    <div class="nav-container">
+      <a href="#" class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-5.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8s0 0 0 0z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">FraudGuard AI</span>
+          <span class="brand-subtitle">Real-Time Payments Risk Engine</span>
+        </div>
+      </a>
+
+      <div class="system-status">
+        <div class="status-badge" id="healthBadge">
+          <span class="status-dot"></span>
+          <span id="healthText">System Operational</span>
+        </div>
+        <div class="status-badge" id="versionBadge">
+          <span id="versionText">API v1.0</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main>
+    <div class="hero-banner">
+      <h1>Payment Fraud Inference Portal</h1>
+      <p>Analyze transaction risk using machine learning model trained on financial transfer telemetry.</p>
+    </div>
+
+    <!-- Presets Bar -->
+    <div class="presets-bar">
+      <div class="presets-title">Quick Test Scenarios</div>
+      <div class="preset-buttons">
+        <button type="button" class="btn-preset" onclick="loadPreset('highRisk')">
+          <span class="preset-name">🚨 High-Risk Account Drain</span>
+          <span class="preset-desc">TRANSFER of full balance to 0-dest account</span>
+        </button>
+        <button type="button" class="btn-preset" onclick="loadPreset('suspiciousCashout')">
+          <span class="preset-name">⚠️ Suspicious Cash Out</span>
+          <span class="preset-desc">Large CASH_OUT empties origin balance</span>
+        </button>
+        <button type="button" class="btn-preset" onclick="loadPreset('normalPayment')">
+          <span class="preset-name">✅ Everyday Merchant Payment</span>
+          <span class="preset-desc">Small routine PAYMENT with healthy balance</span>
+        </button>
+        <button type="button" class="btn-preset" onclick="loadPreset('normalTransfer')">
+          <span class="preset-name">🔄 Standard Account Transfer</span>
+          <span class="preset-desc">Legitimate TRANSFER between verified accounts</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="grid-container">
+      <!-- Left Column: Input Form -->
+      <div class="glass-card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+              <line x1="2" y1="10" x2="22" y2="10"></line>
+            </svg>
+            Transaction Parameters
+          </div>
+        </div>
+
+        <form id="fraudForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="step">Simulation Step (Hour)</label>
+              <input type="number" id="step" name="step" min="0" value="1" required />
+            </div>
+
+            <div class="form-group">
+              <label for="type">Transaction Type</label>
+              <select id="type" name="type" required>
+                <option value="TRANSFER">TRANSFER</option>
+                <option value="CASH_OUT">CASH_OUT</option>
+                <option value="PAYMENT">PAYMENT</option>
+                <option value="CASH_IN">CASH_IN</option>
+                <option value="DEBIT">DEBIT</option>
+              </select>
+            </div>
+
+            <div class="form-group full-width">
+              <label for="amount">Transaction Amount ($)</label>
+              <input type="number" id="amount" name="amount" step="0.01" min="0" value="180000.00" required />
+            </div>
+
+            <div class="form-group">
+              <label for="oldbalanceOrg">Origin Old Balance ($)</label>
+              <input type="number" id="oldbalanceOrg" name="oldbalanceOrg" step="0.01" min="0" value="180000.00" required />
+            </div>
+
+            <div class="form-group">
+              <label for="newbalanceOrig">Origin New Balance ($)</label>
+              <input type="number" id="newbalanceOrig" name="newbalanceOrig" step="0.01" min="0" value="0.00" required />
+            </div>
+
+            <div class="form-group">
+              <label for="oldbalanceDest">Dest. Old Balance ($)</label>
+              <input type="number" id="oldbalanceDest" name="oldbalanceDest" step="0.01" min="0" value="0.00" required />
+            </div>
+
+            <div class="form-group">
+              <label for="newbalanceDest">Dest. New Balance ($)</label>
+              <input type="number" id="newbalanceDest" name="newbalanceDest" step="0.01" min="0" value="0.00" required />
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <button type="submit" class="btn-submit" id="submitBtn">
+              <span class="spinner" id="btnSpinner"></span>
+              <span id="btnText">Evaluate Risk</span>
+            </button>
+            <button type="button" class="btn-reset" onclick="resetForm()">Reset</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Right Column: Risk Analysis Results -->
+      <div class="glass-card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            Risk Analysis Verdict
+          </div>
+        </div>
+
+        <div id="emptyState" class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          </svg>
+          <p>Submit transaction details or pick a quick test scenario to evaluate fraud risk probability.</p>
+        </div>
+
+        <div id="resultsContent" style="display: none;">
+          <!-- Verdict Banner -->
+          <div class="verdict-container">
+            <div id="verdictBanner" class="verdict-banner safe">
+              <div class="verdict-text-group">
+                <span class="verdict-label">Final Verdict</span>
+                <span class="verdict-value" id="verdictText">Not Fraud</span>
+              </div>
+              <div class="verdict-icon">
+                <svg id="safeIcon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke-width="2.5">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" stroke-linecap="round"></path>
+                  <polyline points="22 4 12 14.01 9 11.01" stroke-linecap="round"></polyline>
+                </svg>
+                <svg id="fraudIcon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke-width="2.5" style="display: none;">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                  <line x1="12" y1="9" x2="12" y2="13"></line>
+                  <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Gauge Meter -->
+          <div class="gauge-section">
+            <div class="gauge-header">
+              <span class="gauge-title">Fraud Risk Score</span>
+              <span class="gauge-value" id="probabilityVal">0.0%</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="progressBarFill"></div>
+              <div class="threshold-marker" id="thresholdMarker" style="left: 35%;" title="Decision Threshold"></div>
+            </div>
+            <div class="threshold-info">
+              <span>0% (Safe)</span>
+              <span id="thresholdLabel">Decision Threshold: 35.0%</span>
+              <span>100% (High Risk)</span>
+            </div>
+          </div>
+
+          <!-- Secondary Metrics -->
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-name">Balance Drain Ratio</div>
+              <div class="metric-val" id="drainRatioVal">-</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-name">Destination Balance Delta</div>
+              <div class="metric-val" id="destDeltaVal">-</div>
+            </div>
+          </div>
+
+          <!-- JSON Response Inspector -->
+          <div class="json-inspector">
+            <div class="json-header">
+              <span>API Response JSON</span>
+              <span style="font-family: monospace;">POST /predict</span>
+            </div>
+            <pre><code id="jsonCode">// Response will appear here</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const PRESETS = {
+      highRisk: {
+        step: 1,
+        type: 'TRANSFER',
+        amount: 250000.00,
+        oldbalanceOrg: 250000.00,
+        newbalanceOrig: 0.00,
+        oldbalanceDest: 0.00,
+        newbalanceDest: 0.00
+      },
+      suspiciousCashout: {
+        step: 10,
+        type: 'CASH_OUT',
+        amount: 180000.00,
+        oldbalanceOrg: 180000.00,
+        newbalanceOrig: 0.00,
+        oldbalanceDest: 50000.00,
+        newbalanceDest: 230000.00
+      },
+      normalPayment: {
+        step: 5,
+        type: 'PAYMENT',
+        amount: 45.50,
+        oldbalanceOrg: 1200.00,
+        newbalanceOrig: 1154.50,
+        oldbalanceDest: 0.00,
+        newbalanceDest: 0.00
+      },
+      normalTransfer: {
+        step: 12,
+        type: 'TRANSFER',
+        amount: 5000.00,
+        oldbalanceOrg: 20000.00,
+        newbalanceOrig: 15000.00,
+        oldbalanceDest: 10000.00,
+        newbalanceDest: 15000.00
+      }
+    };
+
+    // System Status Check
+    async function checkSystemHealth() {
+      try {
+        const healthRes = await fetch('/health');
+        if (healthRes.ok) {
+          const healthData = await healthRes.json();
+          document.getElementById('healthText').textContent = healthData.model_loaded ? 'Model Loaded & Active' : 'API Ready';
+        }
+        const versionRes = await fetch('/version');
+        if (versionRes.ok) {
+          const versionData = await versionRes.json();
+          document.getElementById('versionText').textContent = `${versionData.app_name} v${versionData.version}`;
+        }
+      } catch (e) {
+        console.warn('System status fetch warning:', e);
+      }
+    }
+    checkSystemHealth();
+
+    function loadPreset(key) {
+      const data = PRESETS[key];
+      if (!data) return;
+      document.getElementById('step').value = data.step;
+      document.getElementById('type').value = data.type;
+      document.getElementById('amount').value = data.amount;
+      document.getElementById('oldbalanceOrg').value = data.oldbalanceOrg;
+      document.getElementById('newbalanceOrig').value = data.newbalanceOrig;
+      document.getElementById('oldbalanceDest').value = data.oldbalanceDest;
+      document.getElementById('newbalanceDest').value = data.newbalanceDest;
+
+      // Auto trigger evaluation
+      document.getElementById('fraudForm').dispatchEvent(new Event('submit'));
+    }
+
+    function resetForm() {
+      document.getElementById('fraudForm').reset();
+      document.getElementById('resultsContent').style.display = 'none';
+      document.getElementById('emptyState').style.display = 'block';
+    }
+
+    document.getElementById('fraudForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const submitBtn = document.getElementById('submitBtn');
+      const btnSpinner = document.getElementById('btnSpinner');
+      const btnText = document.getElementById('btnText');
+
+      submitBtn.disabled = true;
+      btnSpinner.style.display = 'inline-block';
+      btnText.textContent = 'Evaluating...';
+
+      const payload = {
+        step: parseInt(document.getElementById('step').value, 10),
+        type: document.getElementById('type').value,
+        amount: parseFloat(document.getElementById('amount').value),
+        oldbalanceOrg: parseFloat(document.getElementById('oldbalanceOrg').value),
+        newbalanceOrig: parseFloat(document.getElementById('newbalanceOrig').value),
+        oldbalanceDest: parseFloat(document.getElementById('oldbalanceDest').value),
+        newbalanceDest: parseFloat(document.getElementById('newbalanceDest').value)
+      };
+
+      try {
+        const response = await fetch('/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.detail || 'Prediction request failed');
+        }
+
+        renderResults(payload, result);
+      } catch (err) {
+        alert(`Error: ${err.message}`);
+      } finally {
+        submitBtn.disabled = false;
+        btnSpinner.style.display = 'none';
+        btnText.textContent = 'Evaluate Risk';
+      }
+    });
+
+    function renderResults(payload, result) {
+      document.getElementById('emptyState').style.display = 'none';
+      document.getElementById('resultsContent').style.display = 'block';
+
+      const prob = result.fraud_probability;
+      const probPercent = (prob * 100).toFixed(1);
+      const isFraud = result.prediction === 'Fraud';
+      const thresh = result.threshold;
+      const threshPercent = (thresh * 100).toFixed(1);
+
+      // Verdict banner
+      const banner = document.getElementById('verdictBanner');
+      const verdictText = document.getElementById('verdictText');
+      const safeIcon = document.getElementById('safeIcon');
+      const fraudIcon = document.getElementById('fraudIcon');
+
+      if (isFraud) {
+        banner.className = 'verdict-banner fraud';
+        verdictText.textContent = 'FRAUD DETECTED';
+        safeIcon.style.display = 'none';
+        fraudIcon.style.display = 'block';
+      } else {
+        banner.className = 'verdict-banner safe';
+        verdictText.textContent = 'LEGITIMATE TRANSACTION';
+        safeIcon.style.display = 'block';
+        fraudIcon.style.display = 'none';
+      }
+
+      // Progress Fill & Meter
+      const probVal = document.getElementById('probabilityVal');
+      const progressFill = document.getElementById('progressBarFill');
+      const thresholdMarker = document.getElementById('thresholdMarker');
+      const thresholdLabel = document.getElementById('thresholdLabel');
+
+      probVal.textContent = `${probPercent}%`;
+      progressFill.style.width = `${Math.min(100, Math.max(0, probPercent))}%`;
+      
+      if (prob >= thresh) {
+        progressFill.style.backgroundColor = 'var(--status-fraud)';
+      } else if (prob > thresh * 0.5) {
+        progressFill.style.backgroundColor = '#f59e0b';
+      } else {
+        progressFill.style.backgroundColor = 'var(--status-safe)';
+      }
+
+      thresholdMarker.style.left = `${Math.min(100, Math.max(0, threshPercent))}%`;
+      thresholdLabel.textContent = `Decision Threshold: ${threshPercent}%`;
+
+      // Metrics calculation
+      const balanceChangeOrg = payload.oldbalanceOrg - payload.newbalanceOrig;
+      const drainRatio = payload.amount > 0 ? (balanceChangeOrg / payload.amount).toFixed(2) : 'N/A';
+      const destDelta = (payload.newbalanceDest - payload.oldbalanceDest).toFixed(2);
+
+      document.getElementById('drainRatioVal').textContent = drainRatio;
+      document.getElementById('destDeltaVal').textContent = `$${destDelta}`;
+
+      // Pretty print JSON
+      document.getElementById('jsonCode').textContent = JSON.stringify(result, null, 2);
+    }
+  </script>
+</body>
+</html>

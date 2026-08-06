@@ -1,4 +1,7 @@
+from pathlib import Path
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from .config import settings
 from .schemas import (
@@ -17,11 +20,19 @@ app = FastAPI(
     version=settings.api_version,
 )
 
+STATIC_DIR = Path(__file__).parent / "static"
+if STATIC_DIR.exists():
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
-@app.get("/", tags=["General"])
+
+@app.get("/", tags=["General"], response_class=FileResponse)
 def home():
-    """Basic liveness check."""
+    """Serves the frontend interactive UI."""
+    index_path = STATIC_DIR / "index.html"
+    if index_path.exists():
+        return FileResponse(index_path)
     return {"message": "Fraud Detection API is Running"}
+
 
 
 @app.get("/health", response_model=HealthResponse, tags=["General"])

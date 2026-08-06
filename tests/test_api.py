@@ -9,7 +9,8 @@ def test_home_endpoint():
     response = client.get("/")
 
     assert response.status_code == 200
-    assert response.json() == {"message": "Fraud Detection API is Running"}
+    assert "FraudGuard AI" in response.text
+
 
 
 def test_health_endpoint():
