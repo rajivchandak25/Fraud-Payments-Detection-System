@@ -1,6 +1,11 @@
-# Fraud Detection API
+# Fraud Payment Detection System | Python, Scikit-Learn, XGBoost, FastAPI, Docker, AWS ECS | [LINK](http://fraud-api-alb-137115582.ap-south-1.elb.amazonaws.com/) 2025
 
-Real-time financial fraud detection service built with **FastAPI**, serving a tuned **XGBoost** classifier trained on the Financial Fraud Detection dataset.
+• Trained and optimized ensemble models (Random Forest, XGBoost) for binary classification of digital payment transactions, achieving high precision results via ROC-AUC, precision, and recall metrics.
+• Engineered behavioural and transaction-level features to improve fraud identification and model generalization, and exposed the trained model through a FastAPI for real-time inference.
+• Containerized the application using Docker and deployed it on AWS ECS with Fargate, configuring VPC networking, security groups, task definitions, ECS services, health checks.
+• Implemented a production-style deployment using an Application Load Balancer and target groups, providing a persistent public API endpoint with automated container health monitoring and task recovery.
+
+---
 
 ## 🚀 Live Links & Resources
 
